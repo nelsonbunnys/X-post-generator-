@@ -1,1 +1,24 @@
 {"name": "x-post-generator", "version": "1.0.0", "description": "X post generator", "main": "index.js", "scripts": {"start": "node index.js", "test": "echo \"Error: no test specified\" && exit 1"}, "keywords": ["x", "twitter", "post", "generator"], "author": "", "license": "ISC"}
+
+
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+export async function POST(req) {
+  const { topic } = await req.json();
+
+  const completion = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [
+      { role: "system", content: "Generate a viral X post under 280 characters." },
+      { role: "user", content: topic }
+    ],
+  });
+
+  return Response.json({
+    output: completion.choices[0].message.content,
+  });
+}
